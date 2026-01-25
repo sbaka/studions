@@ -1,28 +1,44 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:studions/pages/login.dart';
 import 'package:studions/pages/my_home_page.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'firebase_options.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'supabase_options.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
+  await Supabase.initialize(
+    url: SupabaseOptions.url,
+    anonKey: SupabaseOptions.anonKey,
   );
   runApp(const MyApp());
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  bool _isUserLoggedIn = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Check initial auth state
+    _isUserLoggedIn = Supabase.instance.client.auth.currentUser != null;
+    // Listen to auth state changes
+    Supabase.instance.client.auth.onAuthStateChange.listen((data) {
+      setState(() {
+        _isUserLoggedIn = data.session != null;
+      });
+    });
+  }
 
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    bool isUserLoggedIn = false;
-    FirebaseAuth.instance.authStateChanges().listen((User? user) {
-      isUserLoggedIn = !(user == null);
-    });
     return MaterialApp(
       title: 'Studions',
       debugShowCheckedModeBanner: false,
@@ -51,7 +67,7 @@ class MyApp extends StatelessWidget {
         ),
         useMaterial3: true,
       ),
-      home: isUserLoggedIn ? const MyHomePage(title: 'Studions') : const LoginPage(),
+      home: _isUserLoggedIn ? const MyHomePage(title: 'Studions') : const LoginPage(),
     );
   }
 }

@@ -29,19 +29,19 @@ class User {
 
   // Public methods (optional)
   void updateEmail(String newEmail) {
-    // Logic to update email, potentially using Firebase methods
+    // Logic to update email via Supabase auth
     _email = newEmail;
   }
 
   // Public methods
   Future<void> updatePassword(String newPassword) async {
-    // Implement logic to update password using Firebase Authentication methods
-    // For example, using FirebaseAuth.instance.currentUser?.updatePassword(newPassword)
+    // Implement logic to update password using Supabase Authentication methods
+    // For example, using Supabase.instance.client.auth.updateUser(...)
   }
 
   Future<void> updateImage(String imageUrl) async {
     // Implement logic to update profile image URL
-    // This might involve storing the URL in Firestore or other storage solutions
+    // This might involve storing the URL in Supabase storage or database
     _photoURL = imageUrl;
   }
 }
