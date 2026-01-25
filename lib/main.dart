@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:studions/pages/login.dart';
-import 'package:studions/pages/my_home_page.dart';
+import 'package:studions/pages/workspace/workspaces_list_page.dart';
+import 'package:studions/theme/app_theme.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'supabase_options.dart';
 
@@ -42,32 +43,9 @@ class _MyAppState extends State<MyApp> {
     return MaterialApp(
       title: 'Studions',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xff134c73),
-          secondary: const Color(0xff1b242c),
-        ),
-        outlinedButtonTheme: OutlinedButtonThemeData(
-          style: OutlinedButton.styleFrom(
-            backgroundColor: Theme.of(context).primaryColor,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-            ),
-            foregroundColor: Colors.white,
-          ),
-        ),
-        textButtonTheme: TextButtonThemeData(
-          style: TextButton.styleFrom(),
-        ),
-        textTheme: const TextTheme(
-          labelLarge: TextStyle(
-            fontSize: 22,
-            color: Colors.white,
-          ),
-        ),
-        useMaterial3: true,
-      ),
-      home: _isUserLoggedIn ? const MyHomePage(title: 'Studions') : const LoginPage(),
+      // Use premium dark theme with green accents
+      theme: AppTheme.darkTheme,
+      home: _isUserLoggedIn ? const WorkspacesListPage() : const LoginPage(),
     );
   }
 }

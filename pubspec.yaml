@@ -38,6 +38,23 @@ dependencies:
   supabase_flutter: ^2.8.3
   encrypt: ^5.0.3
   gap: ^3.0.1
+  # For file and image picking
+  image_picker: ^1.0.7
+  file_picker: ^6.1.1
+  # For generating unique IDs
+  uuid: ^4.3.3
+  # For keeping screen awake during pomodoro sessions
+  wakelock_plus: ^1.2.10
+  # For intl formatting
+  intl: ^0.19.0
+  # For path utilities
+  path: ^1.9.0
+  # For URL launcher (share links)
+  url_launcher: ^6.2.4
+  # For caching images
+  cached_network_image: ^3.3.1
+  # For time formatting
+  timeago: ^3.6.1
 
 dev_dependencies:
   flutter_test:
@@ -63,6 +80,22 @@ flutter:
   # To add assets to your application, add an assets section, like this:
   assets:
     - assets/illustrations/pattern1.jpg
+    - assets/fonts/
+
+  # Custom fonts for premium look
+  fonts:
+    - family: Souvenir
+      fonts:
+        - asset: assets/fonts/Souvenir-Regular.ttf
+        - asset: assets/fonts/Souvenir-Bold.ttf
+          weight: 700
+    - family: FoundersGrotesk
+      fonts:
+        - asset: assets/fonts/FoundersGrotesk-Regular.ttf
+        - asset: assets/fonts/FoundersGrotesk-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/FoundersGrotesk-Bold.ttf
+          weight: 700
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware
