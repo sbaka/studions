@@ -139,7 +139,7 @@ class _WorkspaceChatWidgetState extends State<WorkspaceChatWidget> {
       final bytes = await image.readAsBytes();
       final file = await _fileService.uploadFileFromBytes(
         workspaceId: widget.workspaceId,
-        bytes: bytes.toList(),
+        bytes: bytes,
         fileName: image.name,
       );
 

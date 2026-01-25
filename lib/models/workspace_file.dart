@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 import 'package:path/path.dart' as path;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -176,7 +177,7 @@ class WorkspaceFileService {
   /// Upload file from bytes (for web or image picker)
   Future<WorkspaceFile> uploadFileFromBytes({
     required String workspaceId,
-    required List<int> bytes,
+    required Uint8List bytes,
     required String fileName,
     String? description,
   }) async {

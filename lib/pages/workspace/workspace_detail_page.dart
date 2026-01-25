@@ -82,6 +82,7 @@ class _WorkspaceDetailPageState extends State<WorkspaceDetailPage>
         isAdmin: _isAdmin,
         workspaceId: _workspace.id,
         onRefresh: _loadMembers,
+        workspaceService: _workspaceService,
       ),
     );
   }
@@ -160,6 +161,7 @@ class _WorkspaceDetailPageState extends State<WorkspaceDetailPage>
           Navigator.pop(context); // Close sheet
           Navigator.pop(context); // Go back to list
         },
+        workspaceService: _workspaceService,
       ),
     );
   }
@@ -314,12 +316,14 @@ class _MembersSheet extends StatelessWidget {
   final bool isAdmin;
   final String workspaceId;
   final VoidCallback onRefresh;
+  final WorkspaceService workspaceService;
 
   const _MembersSheet({
     required this.members,
     required this.isAdmin,
     required this.workspaceId,
     required this.onRefresh,
+    required this.workspaceService,
   });
 
   @override
@@ -433,7 +437,7 @@ class _MembersSheet extends StatelessWidget {
                     );
                     if (confirm == true) {
                       try {
-                        await WorkspaceService().removeMember(workspaceId, member.userId);
+                        await workspaceService.removeMember(workspaceId, member.userId);
                         onRefresh();
                       } catch (e) {
                         if (context.mounted) {
@@ -457,6 +461,7 @@ class _SettingsSheet extends StatelessWidget {
   final void Function(Workspace) onUpdate;
   final VoidCallback onLeave;
   final VoidCallback onDelete;
+  final WorkspaceService workspaceService;
 
   const _SettingsSheet({
     required this.workspace,
@@ -464,6 +469,7 @@ class _SettingsSheet extends StatelessWidget {
     required this.onUpdate,
     required this.onLeave,
     required this.onDelete,
+    required this.workspaceService,
   });
 
   @override
@@ -546,7 +552,7 @@ class _SettingsSheet extends StatelessWidget {
           ElevatedButton(
             onPressed: () async {
               try {
-                final updated = await WorkspaceService().updateWorkspace(
+                final updated = await workspaceService.updateWorkspace(
                   workspaceId: workspace.id,
                   name: nameController.text.trim(),
                   description: descController.text.trim(),
@@ -582,7 +588,7 @@ class _SettingsSheet extends StatelessWidget {
           ElevatedButton(
             onPressed: () async {
               try {
-                await WorkspaceService().leaveWorkspace(workspace.id);
+                await workspaceService.leaveWorkspace(workspace.id);
                 if (ctx.mounted) Navigator.pop(ctx);
                 onLeave();
               } catch (e) {
@@ -618,7 +624,7 @@ class _SettingsSheet extends StatelessWidget {
           ElevatedButton(
             onPressed: () async {
               try {
-                await WorkspaceService().deleteWorkspace(workspace.id);
+                await workspaceService.deleteWorkspace(workspace.id);
                 if (ctx.mounted) Navigator.pop(ctx);
                 onDelete();
               } catch (e) {

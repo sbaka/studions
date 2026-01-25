@@ -81,7 +81,7 @@ class _WorkspaceFilesWidgetState extends State<WorkspaceFilesWidget> {
         if (platformFile.bytes != null) {
           await _fileService.uploadFileFromBytes(
             workspaceId: widget.workspaceId,
-            bytes: platformFile.bytes!.toList(),
+            bytes: platformFile.bytes!,
             fileName: platformFile.name,
           );
         }
@@ -120,7 +120,7 @@ class _WorkspaceFilesWidgetState extends State<WorkspaceFilesWidget> {
       final bytes = await image.readAsBytes();
       await _fileService.uploadFileFromBytes(
         workspaceId: widget.workspaceId,
-        bytes: bytes.toList(),
+        bytes: bytes,
         fileName: image.name,
       );
 
