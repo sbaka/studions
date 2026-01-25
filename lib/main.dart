@@ -1,14 +1,14 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:studions/pages/login.dart';
 import 'package:studions/pages/my_home_page.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'firebase_options.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'supabase_options.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
+  await Supabase.initialize(
+    url: SupabaseOptions.url,
+    anonKey: SupabaseOptions.anonKey,
   );
   runApp(const MyApp());
 }
@@ -19,10 +19,8 @@ class MyApp extends StatelessWidget {
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    bool isUserLoggedIn = false;
-    FirebaseAuth.instance.authStateChanges().listen((User? user) {
-      isUserLoggedIn = !(user == null);
-    });
+    // Check if user is logged in using Supabase
+    final isUserLoggedIn = Supabase.instance.client.auth.currentUser != null;
     return MaterialApp(
       title: 'Studions',
       debugShowCheckedModeBanner: false,
