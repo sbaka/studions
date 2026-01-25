@@ -3,7 +3,9 @@
 /// To configure Supabase:
 /// 1. Create a Supabase project at https://supabase.com
 /// 2. Replace the placeholder values below with your project credentials
-/// 3. Ensure environment variables are properly set for production
+///    from the Supabase dashboard (Settings > API)
+/// 3. For production, consider using environment variables or
+///    compile-time definitions (--dart-define) instead of hardcoding values
 ///
 /// Example usage:
 /// ```dart
@@ -14,14 +16,27 @@
 ///   anonKey: SupabaseOptions.anonKey,
 /// );
 /// ```
+///
+/// For production builds, you can use:
+/// ```bash
+/// flutter run --dart-define=SUPABASE_URL=your_url --dart-define=SUPABASE_ANON_KEY=your_key
+/// ```
 class SupabaseOptions {
   /// Supabase project URL
   /// Replace with your Supabase project URL from the project settings
-  static const String url = 'YOUR_SUPABASE_URL';
+  /// Or use: const.fromEnvironment('SUPABASE_URL', defaultValue: 'YOUR_SUPABASE_URL')
+  static const String url = String.fromEnvironment(
+    'SUPABASE_URL',
+    defaultValue: 'YOUR_SUPABASE_URL',
+  );
 
   /// Supabase anonymous key (public)
   /// Replace with your Supabase anon key from the project settings
-  static const String anonKey = 'YOUR_SUPABASE_ANON_KEY';
+  /// Or use: const.fromEnvironment('SUPABASE_ANON_KEY', defaultValue: 'YOUR_SUPABASE_ANON_KEY')
+  static const String anonKey = String.fromEnvironment(
+    'SUPABASE_ANON_KEY',
+    defaultValue: 'YOUR_SUPABASE_ANON_KEY',
+  );
 
   /// Private constructor to prevent instantiation
   SupabaseOptions._();

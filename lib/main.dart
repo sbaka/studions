@@ -13,14 +13,32 @@ Future<void> main() async {
   runApp(const MyApp());
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  bool _isUserLoggedIn = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Check initial auth state
+    _isUserLoggedIn = Supabase.instance.client.auth.currentUser != null;
+    // Listen to auth state changes
+    Supabase.instance.client.auth.onAuthStateChange.listen((data) {
+      setState(() {
+        _isUserLoggedIn = data.session != null;
+      });
+    });
+  }
 
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    // Check if user is logged in using Supabase
-    final isUserLoggedIn = Supabase.instance.client.auth.currentUser != null;
     return MaterialApp(
       title: 'Studions',
       debugShowCheckedModeBanner: false,
@@ -49,7 +67,7 @@ class MyApp extends StatelessWidget {
         ),
         useMaterial3: true,
       ),
-      home: isUserLoggedIn ? const MyHomePage(title: 'Studions') : const LoginPage(),
+      home: _isUserLoggedIn ? const MyHomePage(title: 'Studions') : const LoginPage(),
     );
   }
 }
