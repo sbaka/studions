@@ -40,7 +40,6 @@ dependencies:
   gap: ^3.0.1
   # For file and image picking
   image_picker: ^1.0.7
-  file_picker: ^6.1.1
   # For generating unique IDs
   uuid: ^4.3.3
   # For keeping screen awake during pomodoro sessions
@@ -55,6 +54,8 @@ dependencies:
   cached_network_image: ^3.3.1
   # For time formatting
   timeago: ^3.6.1
+  file_picker: ^10.3.8
+  app_links: ^6.4.1
 
 dev_dependencies:
   flutter_test:
@@ -91,10 +92,10 @@ flutter:
           weight: 700
     - family: FoundersGrotesk
       fonts:
-        - asset: assets/fonts/FoundersGrotesk-Regular.ttf
-        - asset: assets/fonts/FoundersGrotesk-Medium.ttf
+        - asset: assets/fonts/FoundersGrotesk-Regular.otf
+        - asset: assets/fonts/FoundersGrotesk-Medium.otf
           weight: 500
-        - asset: assets/fonts/FoundersGrotesk-Bold.ttf
+        - asset: assets/fonts/FoundersGrotesk-Bold.otf
           weight: 700
 
   # An image asset can refer to one or more resolution-specific "variants", see

@@ -24,18 +24,18 @@ class PomodoroTimerPage extends StatefulWidget {
 class _PomodoroTimerPageState extends State<PomodoroTimerPage>
     with SingleTickerProviderStateMixin {
   final PomodoroService _pomodoroService = PomodoroService();
-  
+
   PomodoroSession? _session;
   Timer? _timer;
   int _remainingSeconds = 0;
   bool _isLoading = true;
-  
+
   // Settings
   int _focusDuration = 25;
   int _shortBreakDuration = 5;
   int _longBreakDuration = 15;
   int _sessionsBeforeLongBreak = 4;
-  
+
   // Previous status for resume
   PomodoroStatus _previousStatus = PomodoroStatus.focusing;
 
@@ -45,17 +45,17 @@ class _PomodoroTimerPageState extends State<PomodoroTimerPage>
   @override
   void initState() {
     super.initState();
-    
+
     // Set landscape orientation and hide system UI for immersive experience
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.landscapeLeft,
       DeviceOrientation.landscapeRight,
     ]);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-    
+
     // Keep screen awake
     WakelockPlus.enable();
-    
+
     // Setup pulse animation
     _pulseController = AnimationController(
       duration: const Duration(seconds: 2),
@@ -64,7 +64,7 @@ class _PomodoroTimerPageState extends State<PomodoroTimerPage>
     _pulseAnimation = Tween<double>(begin: 1.0, end: 1.05).animate(
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
     );
-    
+
     _loadSession();
   }
 
@@ -78,43 +78,41 @@ class _PomodoroTimerPageState extends State<PomodoroTimerPage>
       DeviceOrientation.landscapeRight,
     ]);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-    
+
     // Allow screen to sleep
     WakelockPlus.disable();
-    
+
     _timer?.cancel();
     _pulseController.dispose();
-    
+
     super.dispose();
   }
 
   Future<void> _loadSession() async {
     setState(() => _isLoading = true);
-    
+
     try {
       var session = await _pomodoroService.getActiveSession(widget.workspaceId);
-      
-      if (session == null) {
-        // Create new session
-        session = await _pomodoroService.createSession(
-          workspaceId: widget.workspaceId,
-          focusDuration: _focusDuration,
-          shortBreakDuration: _shortBreakDuration,
-          longBreakDuration: _longBreakDuration,
-          sessionsBeforeLongBreak: _sessionsBeforeLongBreak,
-        );
-      }
-      
+
+      session ??= await _pomodoroService.createSession(
+        workspaceId: widget.workspaceId,
+        focusDuration: _focusDuration,
+        shortBreakDuration: _shortBreakDuration,
+        longBreakDuration: _longBreakDuration,
+        sessionsBeforeLongBreak: _sessionsBeforeLongBreak,
+      );
+
       setState(() {
         _session = session;
         _focusDuration = session!.focusDuration;
         _shortBreakDuration = session.shortBreakDuration;
         _longBreakDuration = session.longBreakDuration;
         _sessionsBeforeLongBreak = session.sessionsBeforeLongBreak;
-        _remainingSeconds = session.remainingSeconds ?? session.focusDuration * 60;
+        _remainingSeconds =
+            session.remainingSeconds ?? session.focusDuration * 60;
         _isLoading = false;
       });
-      
+
       // If session is active, start timer
       if (session.isActive) {
         _calculateRemainingTime();
@@ -133,10 +131,10 @@ class _PomodoroTimerPageState extends State<PomodoroTimerPage>
 
   void _calculateRemainingTime() {
     if (_session == null || _session!.startedAt == null) return;
-    
+
     final elapsed = DateTime.now().difference(_session!.startedAt!).inSeconds;
     final totalSeconds = _session!.currentPhaseSeconds;
-    
+
     _remainingSeconds = (totalSeconds - elapsed).clamp(0, totalSeconds);
   }
 
@@ -161,10 +159,10 @@ class _PomodoroTimerPageState extends State<PomodoroTimerPage>
   void _onTimerComplete() {
     _stopTimer();
     _pulseController.stop();
-    
+
     // Play completion sound or vibration here if needed
     HapticFeedback.heavyImpact();
-    
+
     if (_session!.isFocusing) {
       // Complete focus session
       _completeFocusSession();
@@ -176,7 +174,7 @@ class _PomodoroTimerPageState extends State<PomodoroTimerPage>
 
   Future<void> _startFocus() async {
     if (_session == null) return;
-    
+
     try {
       final updated = await _pomodoroService.startFocus(_session!.id);
       setState(() {
@@ -193,17 +191,19 @@ class _PomodoroTimerPageState extends State<PomodoroTimerPage>
 
   Future<void> _startBreak() async {
     if (_session == null) return;
-    
+
     final isLong = _session!.shouldTakeLongBreak;
-    
+
     try {
-      final updated = await _pomodoroService.startBreak(_session!.id, isLong: isLong);
+      final updated =
+          await _pomodoroService.startBreak(_session!.id, isLong: isLong);
       setState(() {
         _session = updated;
-        _remainingSeconds = isLong 
-            ? updated.longBreakDuration * 60 
+        _remainingSeconds = isLong
+            ? updated.longBreakDuration * 60
             : updated.shortBreakDuration * 60;
-        _previousStatus = isLong ? PomodoroStatus.longBreak : PomodoroStatus.shortBreak;
+        _previousStatus =
+            isLong ? PomodoroStatus.longBreak : PomodoroStatus.shortBreak;
       });
       _startTimer();
       _pulseController.repeat(reverse: true);
@@ -214,7 +214,7 @@ class _PomodoroTimerPageState extends State<PomodoroTimerPage>
 
   Future<void> _pauseSession() async {
     if (_session == null) return;
-    
+
     try {
       _previousStatus = _session!.status;
       final updated = await _pomodoroService.pauseSession(
@@ -231,7 +231,7 @@ class _PomodoroTimerPageState extends State<PomodoroTimerPage>
 
   Future<void> _resumeSession() async {
     if (_session == null) return;
-    
+
     try {
       final updated = await _pomodoroService.resumeSession(
         _session!.id,
@@ -247,7 +247,7 @@ class _PomodoroTimerPageState extends State<PomodoroTimerPage>
 
   Future<void> _completeFocusSession() async {
     if (_session == null) return;
-    
+
     try {
       final updated = await _pomodoroService.completeFocusSession(
         _session!.id,
@@ -257,12 +257,14 @@ class _PomodoroTimerPageState extends State<PomodoroTimerPage>
         _session = updated;
         _remainingSeconds = updated.focusDuration * 60;
       });
-      
+
       // Show completion dialog
       _showPhaseCompleteDialog(
         title: 'Focus Session Complete!',
-        message: 'Great job! You completed ${updated.completedSessions} focus session(s).',
-        actionLabel: updated.shouldTakeLongBreak ? 'Take Long Break' : 'Take Break',
+        message:
+            'Great job! You completed ${updated.completedSessions} focus session(s).',
+        actionLabel:
+            updated.shouldTakeLongBreak ? 'Take Long Break' : 'Take Break',
         onAction: _startBreak,
       );
     } catch (e) {
@@ -272,14 +274,14 @@ class _PomodoroTimerPageState extends State<PomodoroTimerPage>
 
   Future<void> _completeBreak() async {
     if (_session == null) return;
-    
+
     try {
       final updated = await _pomodoroService.completeBreak(_session!.id);
       setState(() {
         _session = updated;
         _remainingSeconds = updated.focusDuration * 60;
       });
-      
+
       // Show break complete dialog
       _showPhaseCompleteDialog(
         title: 'Break Complete!',
@@ -294,7 +296,7 @@ class _PomodoroTimerPageState extends State<PomodoroTimerPage>
 
   Future<void> _resetSession() async {
     if (_session == null) return;
-    
+
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -382,7 +384,7 @@ class _PomodoroTimerPageState extends State<PomodoroTimerPage>
             _longBreakDuration = longBreak;
             _sessionsBeforeLongBreak = sessions;
           });
-          
+
           if (_session != null && _session!.status == PomodoroStatus.idle) {
             // Create new session with updated settings
             try {
@@ -461,14 +463,14 @@ class _PomodoroTimerPageState extends State<PomodoroTimerPage>
                       ),
                     ),
                     const Gap(24),
-                    
+
                     // Timer
                     AnimatedBuilder(
                       animation: _pulseAnimation,
                       builder: (context, child) {
                         return Transform.scale(
-                          scale: _session?.isActive == true 
-                              ? _pulseAnimation.value 
+                          scale: _session?.isActive == true
+                              ? _pulseAnimation.value
                               : 1.0,
                           child: Container(
                             width: 320,
@@ -503,36 +505,38 @@ class _PomodoroTimerPageState extends State<PomodoroTimerPage>
                         );
                       },
                     ),
-                    
+
                     const Gap(24),
-                    
+
                     // Completed sessions indicator
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
-                      children: List.generate(_sessionsBeforeLongBreak, (index) {
-                        final completed = index < (_session?.completedSessions ?? 0);
+                      children:
+                          List.generate(_sessionsBeforeLongBreak, (index) {
+                        final completed =
+                            index < (_session?.completedSessions ?? 0);
                         return Container(
                           width: 12,
                           height: 12,
                           margin: const EdgeInsets.symmetric(horizontal: 4),
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: completed 
-                                ? AppColors.primaryGreen 
+                            color: completed
+                                ? AppColors.primaryGreen
                                 : AppColors.border,
                           ),
                         );
                       }),
                     ),
-                    
+
                     const Gap(48),
-                    
+
                     // Control buttons
                     _buildControls(),
                   ],
                 ),
               ),
-              
+
               // Top bar
               Positioned(
                 top: 16,
@@ -549,8 +553,8 @@ class _PomodoroTimerPageState extends State<PomodoroTimerPage>
                     Text(
                       widget.workspaceName,
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
+                            color: AppColors.textSecondary,
+                          ),
                     ),
                     Row(
                       children: [
@@ -595,7 +599,7 @@ class _PomodoroTimerPageState extends State<PomodoroTimerPage>
             ),
           ],
         );
-        
+
       case PomodoroStatus.focusing:
       case PomodoroStatus.shortBreak:
       case PomodoroStatus.longBreak:
@@ -610,7 +614,7 @@ class _PomodoroTimerPageState extends State<PomodoroTimerPage>
             ),
           ],
         );
-        
+
       case PomodoroStatus.paused:
         return Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -623,7 +627,7 @@ class _PomodoroTimerPageState extends State<PomodoroTimerPage>
             ),
           ],
         );
-        
+
       case PomodoroStatus.completed:
         return Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -655,8 +659,10 @@ class _PomodoroTimerPageState extends State<PomodoroTimerPage>
           style: const TextStyle(fontSize: 18),
         ),
         style: ElevatedButton.styleFrom(
-          backgroundColor: isPrimary ? _currentPhaseColor : AppColors.surfaceLight,
-          foregroundColor: isPrimary ? AppColors.backgroundDark : AppColors.textPrimary,
+          backgroundColor:
+              isPrimary ? _currentPhaseColor : AppColors.surfaceLight,
+          foregroundColor:
+              isPrimary ? AppColors.backgroundDark : AppColors.textPrimary,
           padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 20),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),

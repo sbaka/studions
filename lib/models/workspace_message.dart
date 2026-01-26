@@ -10,7 +10,7 @@ class WorkspaceMessage {
   final DateTime createdAt;
   final DateTime? editedAt;
   final bool isDeleted;
-  
+
   // User info (populated from join)
   final String? userName;
   final String? userAvatar;
@@ -31,7 +31,7 @@ class WorkspaceMessage {
   factory WorkspaceMessage.fromMap(Map<String, dynamic> map) {
     // Handle nested profile data if present
     final profile = map['profiles'] as Map<String, dynamic>?;
-    
+
     return WorkspaceMessage(
       id: map['id'] as String,
       workspaceId: map['workspace_id'] as String,
@@ -39,8 +39,8 @@ class WorkspaceMessage {
       content: map['content'] as String,
       imageUrl: map['image_url'] as String?,
       createdAt: DateTime.parse(map['created_at'] as String),
-      editedAt: map['edited_at'] != null 
-          ? DateTime.parse(map['edited_at'] as String) 
+      editedAt: map['edited_at'] != null
+          ? DateTime.parse(map['edited_at'] as String)
           : null,
       isDeleted: map['is_deleted'] as bool? ?? false,
       userName: profile?['display_name'] as String?,
@@ -81,16 +81,17 @@ class WorkspaceChatService {
         .from('workspace_messages')
         .select('*, profiles(*)')
         .eq('workspace_id', workspaceId)
-        .eq('is_deleted', false)
-        .order('created_at', ascending: false)
-        .limit(limit);
+        .eq('is_deleted', false);
 
     if (before != null) {
       query = query.lt('created_at', before.toIso8601String());
     }
 
-    final response = await query;
-    return response.map<WorkspaceMessage>((m) => WorkspaceMessage.fromMap(m)).toList();
+    final response =
+        await query.order('created_at', ascending: false).limit(limit);
+    return response
+        .map<WorkspaceMessage>((m) => WorkspaceMessage.fromMap(m))
+        .toList();
   }
 
   /// Send a chat message
@@ -144,8 +145,7 @@ class WorkspaceChatService {
   Future<void> deleteMessage(String messageId) async {
     await _client
         .from('workspace_messages')
-        .update({'is_deleted': true})
-        .eq('id', messageId);
+        .update({'is_deleted': true}).eq('id', messageId);
   }
 
   /// Subscribe to new messages in a workspace

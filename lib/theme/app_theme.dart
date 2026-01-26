@@ -6,27 +6,27 @@ class AppColors {
   static const Color primaryGreen = Color(0xFF1DB954); // Vibrant green
   static const Color darkGreen = Color(0xFF1A8F42);
   static const Color lightGreen = Color(0xFF2ECC71);
-  
+
   // Background colors
   static const Color backgroundDark = Color(0xFF0A0A0A);
   static const Color backgroundCard = Color(0xFF141414);
   static const Color backgroundElevated = Color(0xFF1E1E1E);
-  
+
   // Surface colors
   static const Color surface = Color(0xFF1A1A1A);
   static const Color surfaceLight = Color(0xFF2A2A2A);
-  
+
   // Text colors
   static const Color textPrimary = Color(0xFFFFFFFF);
   static const Color textSecondary = Color(0xFFB3B3B3);
   static const Color textMuted = Color(0xFF666666);
-  
+
   // Accent colors
   static const Color accent = Color(0xFF1DB954);
   static const Color error = Color(0xFFE74C3C);
   static const Color warning = Color(0xFFF39C12);
   static const Color success = Color(0xFF27AE60);
-  
+
   // Border colors
   static const Color border = Color(0xFF2A2A2A);
   static const Color borderLight = Color(0xFF404040);
@@ -40,7 +40,7 @@ class AppColors {
 class AppTypography {
   static const String headingFontFamily = 'Souvenir';
   static const String bodyFontFamily = 'FoundersGrotesk';
-  
+
   // Heading styles (Souvenir)
   static const TextStyle displayLarge = TextStyle(
     fontFamily: headingFontFamily,
@@ -49,7 +49,7 @@ class AppTypography {
     color: AppColors.textPrimary,
     letterSpacing: -1,
   );
-  
+
   static const TextStyle displayMedium = TextStyle(
     fontFamily: headingFontFamily,
     fontSize: 36,
@@ -57,35 +57,35 @@ class AppTypography {
     color: AppColors.textPrimary,
     letterSpacing: -0.5,
   );
-  
+
   static const TextStyle displaySmall = TextStyle(
     fontFamily: headingFontFamily,
     fontSize: 28,
     fontWeight: FontWeight.bold,
     color: AppColors.textPrimary,
   );
-  
+
   static const TextStyle headlineLarge = TextStyle(
     fontFamily: headingFontFamily,
     fontSize: 24,
     fontWeight: FontWeight.w600,
     color: AppColors.textPrimary,
   );
-  
+
   static const TextStyle headlineMedium = TextStyle(
     fontFamily: headingFontFamily,
     fontSize: 20,
     fontWeight: FontWeight.w600,
     color: AppColors.textPrimary,
   );
-  
+
   static const TextStyle headlineSmall = TextStyle(
     fontFamily: headingFontFamily,
     fontSize: 18,
     fontWeight: FontWeight.w600,
     color: AppColors.textPrimary,
   );
-  
+
   // Body styles (Founders Grotesk)
   static const TextStyle bodyLarge = TextStyle(
     fontFamily: bodyFontFamily,
@@ -94,7 +94,7 @@ class AppTypography {
     color: AppColors.textPrimary,
     height: 1.5,
   );
-  
+
   static const TextStyle bodyMedium = TextStyle(
     fontFamily: bodyFontFamily,
     fontSize: 16,
@@ -102,7 +102,7 @@ class AppTypography {
     color: AppColors.textPrimary,
     height: 1.5,
   );
-  
+
   static const TextStyle bodySmall = TextStyle(
     fontFamily: bodyFontFamily,
     fontSize: 14,
@@ -110,7 +110,7 @@ class AppTypography {
     color: AppColors.textSecondary,
     height: 1.4,
   );
-  
+
   // Label styles
   static const TextStyle labelLarge = TextStyle(
     fontFamily: bodyFontFamily,
@@ -118,14 +118,14 @@ class AppTypography {
     fontWeight: FontWeight.w500,
     color: AppColors.textPrimary,
   );
-  
+
   static const TextStyle labelMedium = TextStyle(
     fontFamily: bodyFontFamily,
     fontSize: 14,
     fontWeight: FontWeight.w500,
     color: AppColors.textPrimary,
   );
-  
+
   static const TextStyle labelSmall = TextStyle(
     fontFamily: bodyFontFamily,
     fontSize: 12,
@@ -142,7 +142,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
-      
+
       // Color scheme
       colorScheme: const ColorScheme.dark(
         primary: AppColors.primaryGreen,
@@ -154,10 +154,10 @@ class AppTheme {
         error: AppColors.error,
         onError: AppColors.textPrimary,
       ),
-      
+
       // Scaffold
       scaffoldBackgroundColor: AppColors.backgroundDark,
-      
+
       // App bar
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.backgroundDark,
@@ -166,9 +166,9 @@ class AppTheme {
         centerTitle: true,
         titleTextStyle: AppTypography.headlineMedium,
       ),
-      
+
       // Card
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: AppColors.backgroundCard,
         elevation: 0,
         shape: RoundedRectangleBorder(
@@ -176,7 +176,7 @@ class AppTheme {
           side: const BorderSide(color: AppColors.border, width: 1),
         ),
       ),
-      
+
       // Text theme
       textTheme: const TextTheme(
         displayLarge: AppTypography.displayLarge,
@@ -192,7 +192,7 @@ class AppTheme {
         labelMedium: AppTypography.labelMedium,
         labelSmall: AppTypography.labelSmall,
       ),
-      
+
       // Elevated button
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
@@ -207,7 +207,7 @@ class AppTheme {
           ),
         ),
       ),
-      
+
       // Outlined button
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
@@ -220,7 +220,7 @@ class AppTheme {
           textStyle: AppTypography.labelLarge,
         ),
       ),
-      
+
       // Text button
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
@@ -228,14 +228,14 @@ class AppTheme {
           textStyle: AppTypography.labelMedium,
         ),
       ),
-      
+
       // Icon button
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(
           foregroundColor: AppColors.textPrimary,
         ),
       ),
-      
+
       // Input decoration
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -256,18 +256,21 @@ class AppTheme {
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: AppColors.error),
         ),
-        labelStyle: AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary),
-        hintStyle: AppTypography.bodyMedium.copyWith(color: AppColors.textMuted),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        labelStyle:
+            AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary),
+        hintStyle:
+            AppTypography.bodyMedium.copyWith(color: AppColors.textMuted),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       ),
-      
+
       // Floating action button
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
         backgroundColor: AppColors.primaryGreen,
         foregroundColor: AppColors.backgroundDark,
         elevation: 4,
       ),
-      
+
       // Bottom navigation bar
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
         backgroundColor: AppColors.backgroundCard,
@@ -276,18 +279,18 @@ class AppTheme {
         type: BottomNavigationBarType.fixed,
         elevation: 8,
       ),
-      
+
       // Tab bar
-      tabBarTheme: const TabBarTheme(
+      tabBarTheme: const TabBarThemeData(
         labelColor: AppColors.primaryGreen,
         unselectedLabelColor: AppColors.textMuted,
         indicatorColor: AppColors.primaryGreen,
         labelStyle: AppTypography.labelMedium,
         unselectedLabelStyle: AppTypography.labelMedium,
       ),
-      
+
       // Dialog
-      dialogTheme: DialogTheme(
+      dialogTheme: DialogThemeData(
         backgroundColor: AppColors.backgroundCard,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
@@ -295,7 +298,7 @@ class AppTheme {
         titleTextStyle: AppTypography.headlineMedium,
         contentTextStyle: AppTypography.bodyMedium,
       ),
-      
+
       // Snackbar
       snackBarTheme: SnackBarThemeData(
         backgroundColor: AppColors.surfaceLight,
@@ -305,19 +308,19 @@ class AppTheme {
         ),
         behavior: SnackBarBehavior.floating,
       ),
-      
+
       // Divider
       dividerTheme: const DividerThemeData(
         color: AppColors.border,
         thickness: 1,
       ),
-      
+
       // Icon
       iconTheme: const IconThemeData(
         color: AppColors.textPrimary,
         size: 24,
       ),
-      
+
       // Progress indicator
       progressIndicatorTheme: const ProgressIndicatorThemeData(
         color: AppColors.primaryGreen,

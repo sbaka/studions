@@ -5,6 +5,7 @@ import 'package:studions/models/workspace_file.dart';
 import 'package:studions/models/workspace_message.dart';
 import 'package:studions/theme/app_theme.dart';
 import 'package:timeago/timeago.dart' as timeago;
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Chat widget for workspace with realtime messaging
 class WorkspaceChatWidget extends StatefulWidget {
@@ -45,7 +46,7 @@ class _WorkspaceChatWidgetState extends State<WorkspaceChatWidget> {
 
   Future<void> _loadMessages() async {
     setState(() => _isLoading = true);
-    
+
     try {
       final messages = await _chatService.getMessages(widget.workspaceId);
       setState(() {
@@ -130,7 +131,7 @@ class _WorkspaceChatWidgetState extends State<WorkspaceChatWidget> {
         maxHeight: 1920,
         imageQuality: 85,
       );
-      
+
       if (image == null) return;
 
       setState(() => _isSending = true);
@@ -232,7 +233,7 @@ class _WorkspaceChatWidgetState extends State<WorkspaceChatWidget> {
                   ? _buildEmptyState()
                   : _buildMessagesList(),
         ),
-        
+
         // Message input
         _buildMessageInput(),
       ],
@@ -260,8 +261,8 @@ class _WorkspaceChatWidgetState extends State<WorkspaceChatWidget> {
             Text(
               'Start the conversation!',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppColors.textSecondary,
-              ),
+                    color: AppColors.textSecondary,
+                  ),
             ),
           ],
         ),
@@ -279,7 +280,7 @@ class _WorkspaceChatWidgetState extends State<WorkspaceChatWidget> {
         final previousMessage = index > 0 ? _messages[index - 1] : null;
         final showDateSeparator = previousMessage == null ||
             !_isSameDay(message.createdAt, previousMessage.createdAt);
-        
+
         return Column(
           children: [
             if (showDateSeparator) _buildDateSeparator(message.createdAt),
@@ -336,8 +337,8 @@ class _WorkspaceChatWidgetState extends State<WorkspaceChatWidget> {
             maxWidth: MediaQuery.of(context).size.width * 0.75,
           ),
           child: Column(
-            crossAxisAlignment: isCurrentUser 
-                ? CrossAxisAlignment.end 
+            crossAxisAlignment: isCurrentUser
+                ? CrossAxisAlignment.end
                 : CrossAxisAlignment.start,
             children: [
               // Sender name (for other users)
@@ -347,17 +348,18 @@ class _WorkspaceChatWidgetState extends State<WorkspaceChatWidget> {
                   child: Text(
                     message.userName ?? 'Unknown',
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: AppColors.primaryGreen,
-                    ),
+                          color: AppColors.primaryGreen,
+                        ),
                   ),
                 ),
-              
+
               // Message bubble
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 decoration: BoxDecoration(
-                  color: isCurrentUser 
-                      ? AppColors.primaryGreen 
+                  color: isCurrentUser
+                      ? AppColors.primaryGreen
                       : AppColors.surfaceLight,
                   borderRadius: BorderRadius.only(
                     topLeft: const Radius.circular(16),
@@ -405,18 +407,18 @@ class _WorkspaceChatWidgetState extends State<WorkspaceChatWidget> {
                       ),
                       const Gap(8),
                     ],
-                    
+
                     // Message text
                     Text(
                       message.content,
                       style: TextStyle(
-                        color: isCurrentUser 
-                            ? AppColors.backgroundDark 
+                        color: isCurrentUser
+                            ? AppColors.backgroundDark
                             : AppColors.textPrimary,
                         fontSize: 15,
                       ),
                     ),
-                    
+
                     // Edited indicator
                     if (message.editedAt != null) ...[
                       const Gap(4),
@@ -425,7 +427,7 @@ class _WorkspaceChatWidgetState extends State<WorkspaceChatWidget> {
                         style: TextStyle(
                           fontSize: 11,
                           fontStyle: FontStyle.italic,
-                          color: isCurrentUser 
+                          color: isCurrentUser
                               ? AppColors.backgroundDark.withOpacity(0.7)
                               : AppColors.textMuted,
                         ),
@@ -434,16 +436,16 @@ class _WorkspaceChatWidgetState extends State<WorkspaceChatWidget> {
                   ],
                 ),
               ),
-              
+
               // Timestamp
               Padding(
                 padding: const EdgeInsets.only(top: 4, left: 4, right: 4),
                 child: Text(
                   timeago.format(message.createdAt),
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    fontSize: 10,
-                    color: AppColors.textMuted,
-                  ),
+                        fontSize: 10,
+                        color: AppColors.textMuted,
+                      ),
                 ),
               ),
             ],
@@ -472,7 +474,7 @@ class _WorkspaceChatWidgetState extends State<WorkspaceChatWidget> {
               color: AppColors.textSecondary,
               onPressed: _isSending ? null : _pickAndSendImage,
             ),
-            
+
             // Message input
             Expanded(
               child: TextField(
@@ -495,9 +497,9 @@ class _WorkspaceChatWidgetState extends State<WorkspaceChatWidget> {
                 enabled: !_isSending,
               ),
             ),
-            
+
             const Gap(8),
-            
+
             // Send button
             Container(
               decoration: BoxDecoration(
