@@ -345,9 +345,6 @@ class _WorkspacesListPageState extends State<WorkspacesListPage> {
   }
 
   Widget _buildWorkspaceCard(Workspace workspace) {
-    final isOwner =
-        workspace.ownerId == Supabase.instance.client.auth.currentUser?.id;
-
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: InkWell(
