@@ -6,8 +6,11 @@ import 'package:gap/gap.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:studions/models/workspace_file.dart';
 import 'package:studions/theme/app_theme.dart';
+import 'package:studions/widgets/pdf_viewer_widget.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import 'package:url_launcher/url_launcher.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
+import 'package:path/path.dart' as path;
 
 /// Files widget for workspace file sharing
 class WorkspaceFilesWidget extends StatefulWidget {
@@ -32,6 +35,17 @@ class _WorkspaceFilesWidgetState extends State<WorkspaceFilesWidget> {
   void initState() {
     super.initState();
     _loadFiles();
+    // TEMPORARY: Regenerate signed URLs for existing files (run once, then remove)
+    _regenerateUrls();
+  }
+
+  Future<void> _regenerateUrls() async {
+    try {
+      await _fileService.regenerateSignedUrls(widget.workspaceId);
+      print('✅ Signed URLs regenerated successfully');
+    } catch (e) {
+      print('❌ Error regenerating URLs: $e');
+    }
   }
 
   Future<void> _loadFiles() async {
@@ -117,11 +131,37 @@ class _WorkspaceFilesWidgetState extends State<WorkspaceFilesWidget> {
 
       setState(() => _isUploading = true);
 
-      final bytes = await image.readAsBytes();
+      // Get bytes from the image
+      var bytes = await image.readAsBytes();
+      var fileName = image.name;
+
+      // Check if it's a HEIC file and convert it
+      final extension = path.extension(fileName).toLowerCase();
+      if (extension == '.heic' || extension == '.heif') {
+        try {
+          // Compress and convert HEIC to JPG using flutter_image_compress
+          final compressedBytes = await FlutterImageCompress.compressWithFile(
+            image.path,
+            format: CompressFormat.jpeg,
+            quality: 85,
+          );
+
+          if (compressedBytes != null) {
+            bytes = compressedBytes;
+            fileName = fileName.replaceAll(
+                RegExp(r'\.(heic|heif)$', caseSensitive: false), '.jpg');
+          }
+        } catch (e) {
+          _showError('Error converting HEIC image: $e');
+          setState(() => _isUploading = false);
+          return;
+        }
+      }
+
       await _fileService.uploadFileFromBytes(
         workspaceId: widget.workspaceId,
         bytes: bytes,
-        fileName: image.name,
+        fileName: fileName,
       );
 
       await _loadFiles();
@@ -165,6 +205,20 @@ class _WorkspaceFilesWidgetState extends State<WorkspaceFilesWidget> {
   }
 
   Future<void> _openFile(WorkspaceFile file) async {
+    // Open PDFs in-app
+    if (file.mimeType == 'application/pdf') {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) => PdfViewerWidget(
+            pdfUrl: file.storagePath ?? file.fileUrl,
+            fileName: file.fileName,
+          ),
+        ),
+      );
+      return;
+    }
+
+    // Open other files externally
     final uri = Uri.parse(file.fileUrl);
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -451,7 +505,8 @@ class _WorkspaceFilesWidgetState extends State<WorkspaceFilesWidget> {
         onTap: () {
           if (file.isImage) {
             _showImagePreview(file);
-          } else {
+          } else if (file.mimeType == 'application/pdf') {
+            _openFile(file); // Opens in-app PDF viewer          } else {
             _openFile(file);
           }
         },

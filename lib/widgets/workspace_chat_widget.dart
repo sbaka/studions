@@ -6,6 +6,8 @@ import 'package:studions/models/workspace_message.dart';
 import 'package:studions/theme/app_theme.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
+import 'package:path/path.dart' as path;
 
 /// Chat widget for workspace with realtime messaging
 class WorkspaceChatWidget extends StatefulWidget {
@@ -136,12 +138,38 @@ class _WorkspaceChatWidgetState extends State<WorkspaceChatWidget> {
 
       setState(() => _isSending = true);
 
+      // Get bytes from the image
+      var bytes = await image.readAsBytes();
+      var fileName = image.name;
+
+      // Check if it's a HEIC file and convert it
+      final extension = path.extension(fileName).toLowerCase();
+      if (extension == '.heic' || extension == '.heif') {
+        try {
+          // Compress and convert HEIC to JPG using flutter_image_compress
+          final compressedBytes = await FlutterImageCompress.compressWithFile(
+            image.path,
+            format: CompressFormat.jpeg,
+            quality: 85,
+          );
+
+          if (compressedBytes != null) {
+            bytes = compressedBytes;
+            fileName = fileName.replaceAll(
+                RegExp(r'\.(heic|heif)$', caseSensitive: false), '.jpg');
+          }
+        } catch (e) {
+          _showError('Error converting HEIC image: $e');
+          setState(() => _isSending = false);
+          return;
+        }
+      }
+
       // Upload image
-      final bytes = await image.readAsBytes();
       final file = await _fileService.uploadFileFromBytes(
         workspaceId: widget.workspaceId,
         bytes: bytes,
-        fileName: image.name,
+        fileName: fileName,
       );
 
       // Send message with image

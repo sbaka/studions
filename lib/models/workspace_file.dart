@@ -19,6 +19,7 @@ class WorkspaceFile {
   final String userId;
   final String fileName;
   final String fileUrl;
+  final String? storagePath;
   final String? thumbnailUrl;
   final int fileSize;
   final String mimeType;
@@ -36,6 +37,7 @@ class WorkspaceFile {
     required this.userId,
     required this.fileName,
     required this.fileUrl,
+    this.storagePath,
     this.thumbnailUrl,
     required this.fileSize,
     required this.mimeType,
@@ -55,6 +57,7 @@ class WorkspaceFile {
       userId: map['user_id'] as String,
       fileName: map['file_name'] as String,
       fileUrl: map['file_url'] as String,
+      storagePath: map['storage_path'] as String?,
       thumbnailUrl: map['thumbnail_url'] as String?,
       fileSize: map['file_size'] as int,
       mimeType: map['mime_type'] as String,
@@ -73,6 +76,7 @@ class WorkspaceFile {
       'user_id': userId,
       'file_name': fileName,
       'file_url': fileUrl,
+      'storage_path': storagePath,
       'thumbnail_url': thumbnailUrl,
       'file_size': fileSize,
       'mime_type': mimeType,
@@ -153,9 +157,10 @@ class WorkspaceFileService {
           fileOptions: FileOptions(contentType: mimeType),
         );
 
-    // Get the public URL
-    final fileUrl =
-        _client.storage.from(_storageBucket).getPublicUrl(storagePath);
+    // Generate signed URL (valid for 1 year)
+    final fileUrl = await _client.storage
+        .from(_storageBucket)
+        .createSignedUrl(storagePath, 31536000); // 1 year in seconds
 
     // Create database record
     final fileData = {
@@ -163,6 +168,7 @@ class WorkspaceFileService {
       'user_id': userId,
       'file_name': fileName,
       'file_url': fileUrl,
+      'storage_path': storagePath, // Store path for regenerating URLs
       'file_size': fileSize,
       'mime_type': mimeType,
       'file_type': fileType.name,
@@ -207,9 +213,10 @@ class WorkspaceFileService {
           fileOptions: FileOptions(contentType: mimeType),
         );
 
-    // Get the public URL
-    final fileUrl =
-        _client.storage.from(_storageBucket).getPublicUrl(storagePath);
+    // Generate signed URL (valid for 1 year)
+    final fileUrl = await _client.storage
+        .from(_storageBucket)
+        .createSignedUrl(storagePath, 31536000); // 1 year in seconds
 
     // Create database record
     final fileData = {
@@ -217,6 +224,7 @@ class WorkspaceFileService {
       'user_id': userId,
       'file_name': fileName,
       'file_url': fileUrl,
+      'storage_path': storagePath, // Store path for regenerating URLs
       'file_size': fileSize,
       'mime_type': mimeType,
       'file_type': fileType.name,
@@ -235,12 +243,18 @@ class WorkspaceFileService {
 
   /// Delete a file
   Future<void> deleteFile(WorkspaceFile file) async {
-    // Extract storage path from URL
-    final uri = Uri.parse(file.fileUrl);
-    final storagePath = uri.pathSegments
-        .skipWhile((s) => s != _storageBucket)
-        .skip(1)
-        .join('/');
+    // Use storage_path if available, otherwise extract from URL
+    String storagePath;
+    if (file.storagePath != null && file.storagePath!.isNotEmpty) {
+      storagePath = file.storagePath!;
+    } else {
+      // Fallback: extract storage path from URL
+      final uri = Uri.parse(file.fileUrl);
+      storagePath = uri.pathSegments
+          .skipWhile((s) => s != _storageBucket)
+          .skip(1)
+          .join('/');
+    }
 
     // Delete from storage
     await _client.storage.from(_storageBucket).remove([storagePath]);
@@ -257,6 +271,39 @@ class WorkspaceFileService {
     return response;
   }
 
+  /// Regenerate signed URLs for all files in a workspace
+  /// Call this once to fix existing files with public URLs
+  Future<void> regenerateSignedUrls(String workspaceId) async {
+    // Get all files for this workspace
+    final response = await _client
+        .from('workspace_files')
+        .select('id, storage_path')
+        .eq('workspace_id', workspaceId);
+
+    final files = response as List<dynamic>;
+
+    for (final file in files) {
+      final id = file['id'] as String;
+      final storagePath = file['storage_path'] as String?;
+
+      if (storagePath != null && storagePath.isNotEmpty) {
+        try {
+          // Generate new signed URL (valid for 1 year)
+          final newSignedUrl = await _client.storage
+              .from(_storageBucket)
+              .createSignedUrl(storagePath, 31536000);
+
+          // Update the file_url in database
+          await _client
+              .from('workspace_files')
+              .update({'file_url': newSignedUrl}).eq('id', id);
+        } catch (e) {
+          print('Error regenerating URL for file $id: $e');
+        }
+      }
+    }
+  }
+
   String _getMimeType(String extension) {
     switch (extension) {
       // Images
@@ -271,6 +318,9 @@ class WorkspaceFileService {
         return 'image/webp';
       case '.svg':
         return 'image/svg+xml';
+      case '.heic':
+      case '.heif':
+        return 'image/heic';
       // Documents
       case '.pdf':
         return 'application/pdf';

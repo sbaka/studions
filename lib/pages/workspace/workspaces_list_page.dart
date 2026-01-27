@@ -389,26 +389,6 @@ class _WorkspacesListPageState extends State<WorkspacesListPage> {
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        if (isOwner)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color:
-                                  AppColors.primaryGreen.withValues(alpha: 0.2),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: const Text(
-                              'Owner',
-                              style: TextStyle(
-                                fontSize: 10,
-                                color: AppColors.primaryGreen,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
                       ],
                     ),
                     if (workspace.description != null &&
