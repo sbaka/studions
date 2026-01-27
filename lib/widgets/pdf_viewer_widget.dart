@@ -43,8 +43,10 @@ class _PdfViewerWidgetState extends State<PdfViewerWidget> {
     });
 
     try {
+      //encode url properly
+      final encodedUrl = Uri.encodeFull(widget.pdfUrl);
       // Download PDF to local storage
-      final response = await http.get(Uri.parse(widget.pdfUrl));
+      final response = await http.get(Uri.parse(encodedUrl));
       if (response.statusCode != 200) {
         throw Exception('Failed to download PDF');
       }

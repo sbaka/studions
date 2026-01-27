@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:carousel_slider/carousel_slider.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -49,15 +50,18 @@ class _WorkspaceFilesWidgetState extends State<WorkspaceFilesWidget> {
   }
 
   Future<void> _loadFiles() async {
+    if (!mounted) return;
     setState(() => _isLoading = true);
 
     try {
       final files = await _fileService.getFiles(widget.workspaceId);
+      if (!mounted) return;
       setState(() {
         _files = files;
         _isLoading = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() => _isLoading = false);
       _showError('Error loading files: $e');
     }
@@ -110,10 +114,13 @@ class _WorkspaceFilesWidgetState extends State<WorkspaceFilesWidget> {
       }
 
       await _loadFiles();
+      if (!mounted) return;
       _showSuccess('File uploaded successfully');
     } catch (e) {
+      if (!mounted) return;
       _showError('Error uploading file: $e');
     } finally {
+      if (!mounted) return;
       setState(() => _isUploading = false);
     }
   }
@@ -129,6 +136,7 @@ class _WorkspaceFilesWidgetState extends State<WorkspaceFilesWidget> {
 
       if (image == null) return;
 
+      if (!mounted) return;
       setState(() => _isUploading = true);
 
       // Get bytes from the image
@@ -152,7 +160,9 @@ class _WorkspaceFilesWidgetState extends State<WorkspaceFilesWidget> {
                 RegExp(r'\.(heic|heif)$', caseSensitive: false), '.jpg');
           }
         } catch (e) {
+          if (!mounted) return;
           _showError('Error converting HEIC image: $e');
+          if (!mounted) return;
           setState(() => _isUploading = false);
           return;
         }
@@ -165,10 +175,13 @@ class _WorkspaceFilesWidgetState extends State<WorkspaceFilesWidget> {
       );
 
       await _loadFiles();
+      if (!mounted) return;
       _showSuccess('Image uploaded successfully');
     } catch (e) {
+      if (!mounted) return;
       _showError('Error uploading image: $e');
     } finally {
+      if (!mounted) return;
       setState(() => _isUploading = false);
     }
   }
@@ -210,7 +223,7 @@ class _WorkspaceFilesWidgetState extends State<WorkspaceFilesWidget> {
       Navigator.of(context).push(
         MaterialPageRoute(
           builder: (context) => PdfViewerWidget(
-            pdfUrl: file.storagePath ?? file.fileUrl,
+            pdfUrl: file.fileUrl,
             fileName: file.fileName,
           ),
         ),
@@ -228,35 +241,59 @@ class _WorkspaceFilesWidgetState extends State<WorkspaceFilesWidget> {
   }
 
   void _showImagePreview(WorkspaceFile file) {
+    final imageFiles = _filteredFiles.where((f) => f.isImage).toList();
+    final currentIndex = imageFiles.indexWhere((f) => f.id == file.id);
+
     showDialog(
       context: context,
       builder: (context) => Dialog(
         backgroundColor: Colors.transparent,
         child: Stack(
           children: [
-            InteractiveViewer(
-              child: Image.network(
-                file.fileUrl,
-                fit: BoxFit.contain,
+            // Carousel slider for images
+            CarouselSlider(
+              options: CarouselOptions(
+                height: MediaQuery.of(context).size.height * 0.7,
+                enableInfiniteScroll: imageFiles.length > 1,
+                enlargeCenterPage: true,
+                autoPlay: false,
+                viewportFraction: 1.0,
+                initialPage: currentIndex >= 0 ? currentIndex : 0,
               ),
+              items: imageFiles.map((imageFile) {
+                return Image.network(
+                  imageFile.fileUrl,
+                  fit: BoxFit.contain,
+                  loadingBuilder: (context, child, loadingProgress) {
+                    if (loadingProgress == null) return child;
+                    return Container(
+                      color: Colors.black.withValues(alpha: 0.5),
+                      child: const Center(
+                        child: CircularProgressIndicator(),
+                      ),
+                    );
+                  },
+                  errorBuilder: (context, error, stackTrace) {
+                    return Container(
+                      color: Colors.black.withValues(alpha: 0.5),
+                      child: const Center(
+                        child: Icon(Icons.broken_image, size: 64),
+                      ),
+                    );
+                  },
+                );
+              }).toList(),
             ),
+            // Close button
             Positioned(
               top: 8,
               right: 8,
-              child: Row(
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.open_in_new, color: Colors.white),
-                    onPressed: () => _openFile(file),
-                  ),
-                  IconButton(
-                    icon:
-                        const Icon(Icons.close, color: Colors.white, size: 32),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ],
+              child: IconButton(
+                icon: const Icon(Icons.close, color: Colors.white, size: 32),
+                onPressed: () => Navigator.pop(context),
               ),
             ),
+            // Image info at bottom
             Positioned(
               bottom: 16,
               left: 16,
@@ -285,6 +322,17 @@ class _WorkspaceFilesWidgetState extends State<WorkspaceFilesWidget> {
                         fontSize: 12,
                       ),
                     ),
+                    if (imageFiles.length > 1)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Text(
+                          '${currentIndex + 1} of ${imageFiles.length} images',
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -506,7 +554,8 @@ class _WorkspaceFilesWidgetState extends State<WorkspaceFilesWidget> {
           if (file.isImage) {
             _showImagePreview(file);
           } else if (file.mimeType == 'application/pdf') {
-            _openFile(file); // Opens in-app PDF viewer          } else {
+            _openFile(file); // Opens in-app PDF viewer
+          } else {
             _openFile(file);
           }
         },

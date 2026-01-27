@@ -4,6 +4,11 @@ import 'package:studions/pages/workspace/workspaces_list_page.dart';
 import 'package:studions/theme/app_theme.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+// Dev credentials from environment variables
+const String devEmail = String.fromEnvironment('DEV_EMAIL', defaultValue: '');
+const String devPassword =
+    String.fromEnvironment('DEV_PASSWORD', defaultValue: '');
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Supabase.initialize(

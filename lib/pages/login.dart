@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
+import 'package:studions/main.dart';
 import 'package:studions/pages/signup.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 // import 'package:firebase_auth/firebase_auth.dart';
@@ -124,7 +125,7 @@ class _LoginPageState extends State<LoginPage> {
                   ],
                 ),
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     TextButton(
                       onPressed: () {},
@@ -135,6 +136,23 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                       ),
                     ),
+                    if (devEmail.isNotEmpty && devPassword.isNotEmpty)
+                      TextButton(
+                        onPressed: () {
+                          _emailController.text = devEmail;
+                          _pwdController.text = devPassword;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Dev credentials prefilled'),
+                              duration: Duration(seconds: 2),
+                            ),
+                          );
+                        },
+                        child: const Text(
+                          "🔧 Dev",
+                          style: TextStyle(fontSize: 14),
+                        ),
+                      ),
                   ],
                 ),
                 const Gap(32),
