@@ -25,7 +25,7 @@ class WorkspaceFile {
   final WorkspaceFileType fileType;
   final DateTime uploadedAt;
   final String? description;
-  
+
   // User info (populated from join)
   final String? uploadedByName;
   final String? uploadedByAvatar;
@@ -48,7 +48,7 @@ class WorkspaceFile {
 
   factory WorkspaceFile.fromMap(Map<String, dynamic> map) {
     final profile = map['profiles'] as Map<String, dynamic>?;
-    
+
     return WorkspaceFile(
       id: map['id'] as String,
       workspaceId: map['workspace_id'] as String,
@@ -92,7 +92,8 @@ class WorkspaceFile {
   /// Get formatted file size string
   String get formattedSize {
     if (fileSize < 1024) return '$fileSize B';
-    if (fileSize < 1024 * 1024) return '${(fileSize / 1024).toStringAsFixed(1)} KB';
+    if (fileSize < 1024 * 1024)
+      return '${(fileSize / 1024).toStringAsFixed(1)} KB';
     if (fileSize < 1024 * 1024 * 1024) {
       return '${(fileSize / (1024 * 1024)).toStringAsFixed(1)} MB';
     }
@@ -108,7 +109,7 @@ class WorkspaceFile {
 /// File service for workspace file operations using Supabase storage
 class WorkspaceFileService {
   final SupabaseClient _client = Supabase.instance.client;
-  static const String _storageBucket = 'workspace-files';
+  static const String _storageBucket = 'workspace-docs';
 
   /// Get all files for a workspace
   Future<List<WorkspaceFile>> getFiles(String workspaceId) async {
@@ -118,7 +119,9 @@ class WorkspaceFileService {
         .eq('workspace_id', workspaceId)
         .order('uploaded_at', ascending: false);
 
-    return response.map<WorkspaceFile>((f) => WorkspaceFile.fromMap(f)).toList();
+    return response
+        .map<WorkspaceFile>((f) => WorkspaceFile.fromMap(f))
+        .toList();
   }
 
   /// Upload a file to workspace
@@ -142,15 +145,16 @@ class WorkspaceFileService {
     final timestamp = DateTime.now().millisecondsSinceEpoch;
     final storagePath = '$workspaceId/$userId/$timestamp-$fileName';
 
-    // Upload to Supabase storage
-    await _client.storage
-        .from(_storageBucket)
-        .upload(storagePath, file);
+    // Upload to Supabase storage with proper content type
+    await _client.storage.from(_storageBucket).upload(
+          storagePath,
+          file,
+          fileOptions: FileOptions(contentType: mimeType),
+        );
 
     // Get the public URL
-    final fileUrl = _client.storage
-        .from(_storageBucket)
-        .getPublicUrl(storagePath);
+    final fileUrl =
+        _client.storage.from(_storageBucket).getPublicUrl(storagePath);
 
     // Create database record
     final fileData = {
@@ -195,15 +199,16 @@ class WorkspaceFileService {
     final timestamp = DateTime.now().millisecondsSinceEpoch;
     final storagePath = '$workspaceId/$userId/$timestamp-$fileName';
 
-    // Upload to Supabase storage
-    await _client.storage
-        .from(_storageBucket)
-        .uploadBinary(storagePath, bytes);
+    // Upload to Supabase storage with proper content type
+    await _client.storage.from(_storageBucket).uploadBinary(
+          storagePath,
+          bytes,
+          fileOptions: FileOptions(contentType: mimeType),
+        );
 
     // Get the public URL
-    final fileUrl = _client.storage
-        .from(_storageBucket)
-        .getPublicUrl(storagePath);
+    final fileUrl =
+        _client.storage.from(_storageBucket).getPublicUrl(storagePath);
 
     // Create database record
     final fileData = {
