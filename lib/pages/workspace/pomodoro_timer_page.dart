@@ -478,12 +478,13 @@ class _PomodoroTimerPageState extends State<PomodoroTimerPage>
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               border: Border.all(
-                                color: _currentPhaseColor.withOpacity(0.3),
+                                color: _currentPhaseColor.withValues(alpha: .3),
                                 width: 4,
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: _currentPhaseColor.withOpacity(0.2),
+                                  color:
+                                      _currentPhaseColor.withValues(alpha: 0.2),
                                   blurRadius: 60,
                                   spreadRadius: 10,
                                 ),

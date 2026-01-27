@@ -1,2 +1,5 @@
 #include? "Pods/Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"
 #include "Generated.xcconfig"
+
+// Disable hardened memory protection for debugging
+OTHER_LDFLAGS = $(inherited) -Wl,-no_compact_unwind

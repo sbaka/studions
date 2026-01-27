@@ -27,7 +27,7 @@ class SupabaseOptions {
   /// Or use: const.fromEnvironment('SUPABASE_URL', defaultValue: 'YOUR_SUPABASE_URL')
   static const String url = String.fromEnvironment(
     'SUPABASE_URL',
-    defaultValue: 'YOUR_SUPABASE_URL',
+    defaultValue: 'https://njzellycwgrqqjztdisk.supabase.co',
   );
 
   /// Supabase anonymous key (public)
@@ -35,7 +35,8 @@ class SupabaseOptions {
   /// Or use: const.fromEnvironment('SUPABASE_ANON_KEY', defaultValue: 'YOUR_SUPABASE_ANON_KEY')
   static const String anonKey = String.fromEnvironment(
     'SUPABASE_ANON_KEY',
-    defaultValue: 'YOUR_SUPABASE_ANON_KEY',
+    defaultValue:
+        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5qemVsbHljd2dycXFqenRkaXNrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Mzc0NjI2NjMsImV4cCI6MjA1MzAzODY2M30.9CRZy5t2zKfNLyXCJlPgO9QSQeDFkmGOh-WgvwKBAh8',
   );
 
   /// Private constructor to prevent instantiation

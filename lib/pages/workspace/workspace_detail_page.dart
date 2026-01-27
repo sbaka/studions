@@ -89,7 +89,7 @@ class _WorkspaceDetailPageState extends State<WorkspaceDetailPage>
 
   void _showInviteDialog() {
     final emailController = TextEditingController();
-    
+
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -113,7 +113,7 @@ class _WorkspaceDetailPageState extends State<WorkspaceDetailPage>
             onPressed: () async {
               final email = emailController.text.trim();
               if (email.isEmpty) return;
-              
+
               try {
                 await _workspaceService.sendInvite(
                   workspaceId: _workspace.id,
@@ -269,7 +269,7 @@ class _WorkspaceDetailPageState extends State<WorkspaceDetailPage>
               width: 120,
               height: 120,
               decoration: BoxDecoration(
-                color: AppColors.primaryGreen.withOpacity(0.2),
+                color: AppColors.primaryGreen.withValues(alpha: 0.2),
                 shape: BoxShape.circle,
               ),
               child: const Icon(
@@ -287,8 +287,8 @@ class _WorkspaceDetailPageState extends State<WorkspaceDetailPage>
             Text(
               'Start a distraction-free focus session with your team.',
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: AppColors.textSecondary,
-              ),
+                    color: AppColors.textSecondary,
+                  ),
               textAlign: TextAlign.center,
             ),
             const Gap(32),
@@ -377,13 +377,12 @@ class _MembersSheet extends StatelessWidget {
   Widget _buildMemberTile(BuildContext context, WorkspaceMember member) {
     final currentUserId = Supabase.instance.client.auth.currentUser?.id;
     final isCurrentUser = member.userId == currentUserId;
-    
+
     return ListTile(
       leading: CircleAvatar(
-        backgroundColor: AppColors.primaryGreen.withOpacity(0.2),
-        backgroundImage: member.userAvatar != null 
-            ? NetworkImage(member.userAvatar!) 
-            : null,
+        backgroundColor: AppColors.primaryGreen.withValues(alpha: 0.2),
+        backgroundImage:
+            member.userAvatar != null ? NetworkImage(member.userAvatar!) : null,
         child: member.userAvatar == null
             ? Text(
                 (member.userName ?? member.userEmail ?? 'U')
@@ -413,13 +412,15 @@ class _MembersSheet extends StatelessWidget {
             )
           : (isAdmin && !member.isOwner)
               ? IconButton(
-                  icon: const Icon(Icons.remove_circle_outline, color: AppColors.error),
+                  icon: const Icon(Icons.remove_circle_outline,
+                      color: AppColors.error),
                   onPressed: () async {
                     final confirm = await showDialog<bool>(
                       context: context,
                       builder: (context) => AlertDialog(
                         title: const Text('Remove Member'),
-                        content: Text('Remove ${member.userName ?? member.userEmail} from this workspace?'),
+                        content: Text(
+                            'Remove ${member.userName ?? member.userEmail} from this workspace?'),
                         actions: [
                           TextButton(
                             onPressed: () => Navigator.pop(context, false),
@@ -437,12 +438,14 @@ class _MembersSheet extends StatelessWidget {
                     );
                     if (confirm == true) {
                       try {
-                        await workspaceService.removeMember(workspaceId, member.userId);
+                        await workspaceService.removeMember(
+                            workspaceId, member.userId);
                         onRefresh();
                       } catch (e) {
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Error removing member: $e')),
+                            SnackBar(
+                                content: Text('Error removing member: $e')),
                           );
                         }
                       }
@@ -524,7 +527,7 @@ class _SettingsSheet extends StatelessWidget {
   void _showEditDialog(BuildContext context) {
     final nameController = TextEditingController(text: workspace.name);
     final descController = TextEditingController(text: workspace.description);
-    
+
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(

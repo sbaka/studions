@@ -35,7 +35,7 @@ class _WorkspacesListPageState extends State<WorkspacesListPage> {
     try {
       final workspaces = await _workspaceService.getWorkspaces();
       final invites = await _workspaceService.getMyInvites();
-      
+
       setState(() {
         _workspaces = workspaces;
         _pendingInvites = invites;
@@ -52,7 +52,7 @@ class _WorkspacesListPageState extends State<WorkspacesListPage> {
   Future<void> _createWorkspace() async {
     final nameController = TextEditingController();
     final descriptionController = TextEditingController();
-    
+
     final result = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -96,8 +96,8 @@ class _WorkspacesListPageState extends State<WorkspacesListPage> {
       try {
         await _workspaceService.createWorkspace(
           name: nameController.text.trim(),
-          description: descriptionController.text.trim().isEmpty 
-              ? null 
+          description: descriptionController.text.trim().isEmpty
+              ? null
               : descriptionController.text.trim(),
         );
         await _loadData();
@@ -122,7 +122,8 @@ class _WorkspacesListPageState extends State<WorkspacesListPage> {
       await _loadData();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Invite accepted! You are now a member.')),
+          const SnackBar(
+              content: Text('Invite accepted! You are now a member.')),
         );
       }
     } catch (e) {
@@ -275,8 +276,8 @@ class _WorkspacesListPageState extends State<WorkspacesListPage> {
             Text(
               'Create your first workspace to start collaborating with others.',
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: AppColors.textSecondary,
-              ),
+                    color: AppColors.textSecondary,
+                  ),
               textAlign: TextAlign.center,
             ),
             const Gap(32),
@@ -302,7 +303,7 @@ class _WorkspacesListPageState extends State<WorkspacesListPage> {
               width: 48,
               height: 48,
               decoration: BoxDecoration(
-                color: AppColors.primaryGreen.withOpacity(0.2),
+                color: AppColors.primaryGreen.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: const Icon(
@@ -344,8 +345,9 @@ class _WorkspacesListPageState extends State<WorkspacesListPage> {
   }
 
   Widget _buildWorkspaceCard(Workspace workspace) {
-    final isOwner = workspace.ownerId == Supabase.instance.client.auth.currentUser?.id;
-    
+    final isOwner =
+        workspace.ownerId == Supabase.instance.client.auth.currentUser?.id;
+
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: InkWell(
@@ -359,7 +361,7 @@ class _WorkspacesListPageState extends State<WorkspacesListPage> {
                 width: 56,
                 height: 56,
                 decoration: BoxDecoration(
-                  color: AppColors.primaryGreen.withOpacity(0.2),
+                  color: AppColors.primaryGreen.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Center(
@@ -394,7 +396,8 @@ class _WorkspacesListPageState extends State<WorkspacesListPage> {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.primaryGreen.withOpacity(0.2),
+                              color:
+                                  AppColors.primaryGreen.withValues(alpha: 0.2),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: const Text(
@@ -408,7 +411,7 @@ class _WorkspacesListPageState extends State<WorkspacesListPage> {
                           ),
                       ],
                     ),
-                    if (workspace.description != null && 
+                    if (workspace.description != null &&
                         workspace.description!.isNotEmpty) ...[
                       const Gap(4),
                       Text(

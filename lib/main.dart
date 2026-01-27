@@ -3,13 +3,12 @@ import 'package:studions/pages/login.dart';
 import 'package:studions/pages/workspace/workspaces_list_page.dart';
 import 'package:studions/theme/app_theme.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'supabase_options.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Supabase.initialize(
-    url: SupabaseOptions.url,
-    anonKey: SupabaseOptions.anonKey,
+    url: 'https://njzellycwgrqqjztdisk.supabase.co',
+    anonKey: 'sb_publishable_-WNJmhM0VQ0AVO0EBvC8Kw_FsB2Gi49',
   );
   runApp(const MyApp());
 }

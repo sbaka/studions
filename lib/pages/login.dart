@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
+import 'package:studions/pages/signup.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 // import 'package:firebase_auth/firebase_auth.dart';
 
 class LoginPage extends StatefulWidget {
@@ -15,6 +17,7 @@ class _LoginPageState extends State<LoginPage> {
   late final TextEditingController _pwdController;
   late final GlobalKey<FormState> _formKey;
   bool isTextObscure = true;
+  bool _isLoading = false;
   final String emailRegex =
       r"^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$";
   @override
@@ -94,7 +97,9 @@ class _LoginPageState extends State<LoginPage> {
                         decoration: InputDecoration(
                           suffix: IconButton(
                             icon: Icon(
-                              !isTextObscure ? Icons.remove_red_eye : Icons.remove_red_eye_outlined,
+                              !isTextObscure
+                                  ? Icons.remove_red_eye
+                                  : Icons.remove_red_eye_outlined,
                             ),
                             onPressed: () {
                               setState(() {
@@ -144,18 +149,22 @@ class _LoginPageState extends State<LoginPage> {
                         borderRadius: BorderRadius.circular(8),
                       ),
                     ),
-                    onPressed: () {
-                      if (_formKey.currentState!.validate()) {
-                        if (kDebugMode) {
-                          print(123);
-                        }
-                      }
-                    },
-                    child: const Padding(
-                      padding: EdgeInsets.all(8.0),
-                      child: Text(
-                        "S'identifier",
-                      ),
+                    onPressed: _isLoading
+                        ? null
+                        : () {
+                            if (_formKey.currentState!.validate()) {
+                              signIn();
+                            }
+                          },
+                    child: Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: _isLoading
+                          ? const CircularProgressIndicator(
+                              color: Colors.white,
+                            )
+                          : const Text(
+                              "S'identifier",
+                            ),
                     ),
                   ),
                 ),
@@ -233,11 +242,76 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                   ),
                 ),
+                const Gap(24),
+                // Create account link
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text(
+                      "Pas encore de compte ?",
+                      style: TextStyle(color: Colors.grey),
+                    ),
+                    TextButton(
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => const SignupPage(),
+                          ),
+                        );
+                      },
+                      child: const Text(
+                        "Créer un compte",
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
         ],
       ),
     );
+  }
+
+  void signIn() async {
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      final AuthResponse res =
+          await Supabase.instance.client.auth.signInWithPassword(
+        email: _emailController.text.trim(),
+        password: _pwdController.text.trim(),
+      );
+
+      if (res.user != null && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Connexion réussie !'),
+            backgroundColor: Colors.green,
+          ),
+        );
+        // Navigation is handled automatically by the auth state listener in main.dart
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Erreur de connexion: ${e.toString()}'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
   }
 }

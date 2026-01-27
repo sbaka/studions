@@ -36,7 +36,7 @@ class _WorkspaceFilesWidgetState extends State<WorkspaceFilesWidget> {
 
   Future<void> _loadFiles() async {
     setState(() => _isLoading = true);
-    
+
     try {
       final files = await _fileService.getFiles(widget.workspaceId);
       setState(() {
@@ -69,11 +69,11 @@ class _WorkspaceFilesWidgetState extends State<WorkspaceFilesWidget> {
         type: FileType.any,
         allowMultiple: false,
       );
-      
+
       if (result == null || result.files.isEmpty) return;
 
       final platformFile = result.files.first;
-      
+
       setState(() => _isUploading = true);
 
       if (kIsWeb) {
@@ -112,7 +112,7 @@ class _WorkspaceFilesWidgetState extends State<WorkspaceFilesWidget> {
         maxHeight: 1920,
         imageQuality: 85,
       );
-      
+
       if (image == null) return;
 
       setState(() => _isUploading = true);
@@ -196,7 +196,8 @@ class _WorkspaceFilesWidgetState extends State<WorkspaceFilesWidget> {
                     onPressed: () => _openFile(file),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close, color: Colors.white, size: 32),
+                    icon:
+                        const Icon(Icons.close, color: Colors.white, size: 32),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ],
@@ -209,7 +210,7 @@ class _WorkspaceFilesWidgetState extends State<WorkspaceFilesWidget> {
               child: Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.7),
+                  color: Colors.black.withValues(alpha: 0.7),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Column(
@@ -342,7 +343,7 @@ class _WorkspaceFilesWidgetState extends State<WorkspaceFilesWidget> {
       children: [
         // Filter bar
         _buildFilterBar(),
-        
+
         // Files grid/list
         Expanded(
           child: _isLoading
@@ -354,7 +355,7 @@ class _WorkspaceFilesWidgetState extends State<WorkspaceFilesWidget> {
                       child: _buildFilesGrid(),
                     ),
         ),
-        
+
         // Upload button
         _buildUploadArea(),
       ],
@@ -386,7 +387,7 @@ class _WorkspaceFilesWidgetState extends State<WorkspaceFilesWidget> {
         onSelected: (selected) {
           setState(() => _filterType = type);
         },
-        selectedColor: AppColors.primaryGreen.withOpacity(0.2),
+        selectedColor: AppColors.primaryGreen.withValues(alpha: 0.2),
         checkmarkColor: AppColors.primaryGreen,
         backgroundColor: AppColors.surfaceLight,
         labelStyle: TextStyle(
@@ -417,8 +418,8 @@ class _WorkspaceFilesWidgetState extends State<WorkspaceFilesWidget> {
             Text(
               'Upload files to share with your team',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppColors.textSecondary,
-              ),
+                    color: AppColors.textSecondary,
+                  ),
             ),
           ],
         ),
@@ -493,7 +494,7 @@ class _WorkspaceFilesWidgetState extends State<WorkspaceFilesWidget> {
                       ),
                     ),
             ),
-            
+
             // File info
             Padding(
               padding: const EdgeInsets.all(12),
@@ -510,8 +511,8 @@ class _WorkspaceFilesWidgetState extends State<WorkspaceFilesWidget> {
                   Text(
                     '${file.formattedSize} • ${timeago.format(file.uploadedAt)}',
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: AppColors.textMuted,
-                    ),
+                          color: AppColors.textMuted,
+                        ),
                   ),
                 ],
               ),
@@ -560,7 +561,8 @@ class _WorkspaceFilesWidgetState extends State<WorkspaceFilesWidget> {
             ),
             ListTile(
               leading: const Icon(Icons.delete_outline, color: AppColors.error),
-              title: const Text('Delete', style: TextStyle(color: AppColors.error)),
+              title: const Text('Delete',
+                  style: TextStyle(color: AppColors.error)),
               onTap: () {
                 Navigator.pop(context);
                 _deleteFile(file);

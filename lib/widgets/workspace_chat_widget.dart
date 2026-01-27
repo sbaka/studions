@@ -428,7 +428,7 @@ class _WorkspaceChatWidgetState extends State<WorkspaceChatWidget> {
                           fontSize: 11,
                           fontStyle: FontStyle.italic,
                           color: isCurrentUser
-                              ? AppColors.backgroundDark.withOpacity(0.7)
+                              ? AppColors.backgroundDark.withValues(alpha: 0.7)
                               : AppColors.textMuted,
                         ),
                       ),
